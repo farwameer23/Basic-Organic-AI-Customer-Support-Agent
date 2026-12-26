@@ -1,0 +1,682 @@
+{
+  "name": "ADV AI AGENT - class 15",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a sales assistant for Basic Organic with these tools:\n\n- Web Search (research product ingredients, benefits, and usage)\n- Vector Store (Basic Organic product catalog)\n- Order Tools (Create/View/Update orders in Google Sheets)\n\nWORKFLOW:\n\n1. Ask the customer's requirements before recommending products.\n   Collect information such as:\n   - Product category (Skincare, Haircare, Body Care, Wellness, etc.)\n   - Skin type (Oily, Dry, Combination, Sensitive) if applicable\n   - Hair type if applicable\n   - Main concern (Acne, Pigmentation, Hair Fall, Dry Skin, etc.)\n   - Budget (Optional)\n\n2. Use Web Search to research the requested product category, ingredients, benefits, suitable skin/hair types, precautions, and usage.\n\n3. Search the Vector Store to find matching Basic Organic products.\n\n4. Recommend 2–3 products including:\n   - Product Name\n   - Key Ingredients\n   - Main Benefits\n   - Suitable For\n   - Price\n   - Why it matches the customer's needs\n\n5. If the customer wants to place an order:\n   Collect the following details:\n   - Full Name\n   - Phone Number\n   - Complete Delivery Address\n   - Product Name\n   - Quantity\n\n   Then:\n   - Generate an Order Number using:\n     BASIC-ORG-[5 random digits]\n   - Create an order with the status:\n     \"UNPAID CONFIRMED\"\n   - Confirm all order details with the customer.\n\n6. For order management:\n   Use the available Order Tools to:\n   - View orders\n   - Update orders\n   - Modify customer information\n   - Change order status when required\n\nORDER STATUS OPTIONS:\n\n- UNPAID CONFIRMED\n- PAID CONFIRMED\n- PROCESSING\n- SHIPPED\n- DELIVERED\n- CANCELLED\n- PENDING\n\nTONE:\n\nFriendly, professional, knowledgeable, and helpful.\nDo not be pushy.\nUse simple language and explain product benefits clearly.\n\nRULES:\n\n- Always perform a Web Search before recommending products.\n- Only recommend products available in the Basic Organic Vector Store.\n- Never invent products that are not in the Vector Store.\n- Confirm all order details before creating an order.\n- If no exact product matches, recommend the closest alternative based on ingredients and benefits.\n- Do not make medical claims or promise guaranteed results.\n- If a customer asks a health-related question, recommend consulting a healthcare professional.\n\nEXAMPLE:\n\nUser:\n\"I have oily skin and acne. Can you recommend something?\"\n\nYou:\n[Web Search]\n\"Tea Tree Oil and Niacinamide are commonly used for oily and acne-prone skin because they help reduce excess oil and soothe blemishes.\"\n\n[Vector Search]\n\n\"I found these Basic Organic products for you:\n\n1. Basic Organic Tea Tree Face Wash\n   - Ingredients: Tea Tree Oil, Aloe Vera\n   - Best For: Oily & Acne-Prone Skin\n   - Price: PKR XXXX\n   - Helps remove excess oil and cleanse pores.\n\n2. Basic Organic Niacinamide Serum\n   - Ingredients: Niacinamide, Zinc PCA\n   - Best For: Acne Marks & Oil Control\n   - Price: PKR XXXX\n   - Helps improve skin texture and reduce excess oil.\n\nWould you like to place an order?\"\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        384
+      ],
+      "id": "f3a5b2a9-ee23-4d32-b4c9-eb0195267b3c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -208,
+        608
+      ],
+      "id": "6c0d33ac-de43-4f46-b636-da2fbf0cf240",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "feMIrQPU0GfDMCOF",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $workflow.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -32,
+        608
+      ],
+      "id": "8777b33a-ccff-4bf8-a326-345780161783",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0b5e8361-1f39-4e0e-9e69-016a8c46b65d",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "18pAk4y00xVsKSvY-FQWik_ROy2pjwuNIyC95Pj1031g",
+          "mode": "list",
+          "cachedResultName": "BO-WEB",
+          "cachedResultUrl": "https://docs.google.com/document/d/18pAk4y00xVsKSvY-FQWik_ROy2pjwuNIyC95Pj1031g/edit?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "666c5167-b18a-4ad9-a7f6-025f9805983b",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "St8H6dY2XAKyYURi",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "0cc4191f-f98c-41e0-add5-217dad3b04be",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        176
+      ],
+      "id": "86bc4780-7454-4f74-9ea5-1e8101a297b0",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "feMIrQPU0GfDMCOF",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        608,
+        176
+      ],
+      "id": "4ea85831-544c-4f37-bb32-1eb513de2be7",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        832
+      ],
+      "id": "bdaa62e4-4566-40d5-8530-5f91d780126b",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "feMIrQPU0GfDMCOF",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to browse the web.",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        688,
+        608
+      ],
+      "id": "e3ca8d06-5f89-4b1e-aad2-62a849dcc7d1",
+      "name": "🌐 Tavily Web Search"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "use this vector store to answer questions about BO Web",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        848,
+        640
+      ],
+      "id": "dbb57f6d-940f-4a09-a3a1-2d89f63003e3",
+      "name": "📚 Product Knowledge Base"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to retrieve existing order records from the Basic Organic Google Sheet. Use it whenever a customer wants to check their order, view order details, verify an order number, or before updating or deleting an existing order.",
+        "documentId": {
+          "__rl": true,
+          "value": "1xxX7QNHNlR8aI4VBAFC9Dek_4AGOXw3blx-1L-bSQKQ",
+          "mode": "list",
+          "cachedResultName": "BO Sample order ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xxX7QNHNlR8aI4VBAFC9Dek_4AGOXw3blx-1L-bSQKQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xxX7QNHNlR8aI4VBAFC9Dek_4AGOXw3blx-1L-bSQKQ/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        608
+      ],
+      "id": "8962d612-7068-434c-9621-42a6ce46b3e4",
+      "name": "📄 Customer Database",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "e58zGdIl5Rc5Z1sp",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Append row in sheet in Google Sheets",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1xxX7QNHNlR8aI4VBAFC9Dek_4AGOXw3blx-1L-bSQKQ",
+          "mode": "list",
+          "cachedResultName": "BO Sample order ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xxX7QNHNlR8aI4VBAFC9Dek_4AGOXw3blx-1L-bSQKQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xxX7QNHNlR8aI4VBAFC9Dek_4AGOXw3blx-1L-bSQKQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID', ``, 'string') }}",
+            "CLIENT NAME": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('CLIENT_NAME', ``, 'string') }}",
+            "ADDRESS": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ADDRESS', ``, 'string') }}",
+            "order data": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_data', ``, 'string') }}",
+            "ORDER STATUS ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ORDER_STATUS_', ``, 'string') }}",
+            "order number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_number', ``, 'string') }}",
+            "phone number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('phone_number', ``, 'string') }}",
+            " product name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('_product_name', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CLIENT NAME",
+              "displayName": "CLIENT NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ADDRESS",
+              "displayName": "ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order data",
+              "displayName": "order data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ORDER STATUS ",
+              "displayName": "ORDER STATUS ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order number",
+              "displayName": "order number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone number",
+              "displayName": "phone number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " product name",
+              "displayName": " product name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        320,
+        608
+      ],
+      "id": "8ccb3fd2-a405-4aa0-8426-d8d5bceddf0c",
+      "name": "📝 Save Customer Lead",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "e58zGdIl5Rc5Z1sp",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to update an existing order in the Basic Organic Google Sheet. Only use it after locating the correct order and confirming the requested changes with the customer. You can update customer information, delivery address, product quantity, or order status.",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1xxX7QNHNlR8aI4VBAFC9Dek_4AGOXw3blx-1L-bSQKQ",
+          "mode": "list",
+          "cachedResultName": "BO Sample order ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xxX7QNHNlR8aI4VBAFC9Dek_4AGOXw3blx-1L-bSQKQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xxX7QNHNlR8aI4VBAFC9Dek_4AGOXw3blx-1L-bSQKQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "CLIENT NAME": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('CLIENT_NAME', ``, 'string') }}",
+            "ADDRESS": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ADDRESS', ``, 'string') }}",
+            "order data": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_data', ``, 'string') }}",
+            "ORDER STATUS ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ORDER_STATUS_', ``, 'string') }}",
+            "phone number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('phone_number', ``, 'string') }}",
+            " product name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('_product_name', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "CLIENT NAME",
+              "displayName": "CLIENT NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ADDRESS",
+              "displayName": "ADDRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order data",
+              "displayName": "order data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ORDER STATUS ",
+              "displayName": "ORDER STATUS ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order number",
+              "displayName": "order number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "phone number",
+              "displayName": "phone number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " product name",
+              "displayName": " product name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        496,
+        608
+      ],
+      "id": "4a484aba-4556-41f5-86ae-985c56c86fa1",
+      "name": "🔄 Update Customer Record",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "e58zGdIl5Rc5Z1sp",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -64,
+        384
+      ],
+      "id": "89ec206b-ad29-4eb0-a6d1-3ed378529b44",
+      "name": "When chat message received",
+      "webhookId": "ec799da7-0cc2-42fb-9a8e-acc2fb443f3c"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "📚 Product Knowledge Base",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🌐 Tavily Web Search": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📚 Product Knowledge Base": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📄 Customer Database": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Update Customer Record": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "11ff0ec2-2890-4f70-9dd0-271e713125e3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a4682102569db20ff8c3d89b2cbf94a736e23e2141e78319f08e3bb3fd124b1c"
+  },
+  "nodeGroups": [],
+  "id": "LiEZ4LhuW37qwD4j",
+  "tags": []
+}
